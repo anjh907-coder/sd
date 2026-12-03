@@ -15,6 +15,7 @@
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -26,9 +27,1136 @@
       href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
       rel="stylesheet"
     />
+    <style>
+      html {
+        font-family: "Pretendard Variable", "Pretendard", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+        scroll-behavior: smooth;
+      }
+      body {
+        background-color: #f6f7fb;
+        color: #0f172a;
+      }
+      .font-mono-num {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+      button,
+      select {
+        touch-action: manipulation;
+      }
+      .switch-track {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        width: 44px;
+        height: 24px;
+        border-radius: 9999px;
+        transition: background-color 180ms ease;
+        flex-shrink: 0;
+      }
+      .switch-thumb {
+        width: 18px;
+        height: 18px;
+        border-radius: 9999px;
+        background-color: #ffffff;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+        transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
+        transform: translateX(3px);
+      }
+      .switch-on .switch-thumb {
+        transform: translateX(23px);
+      }
+    </style>
   </head>
-  <body class="bg-[#F6F7FB] text-slate-900 antialiased selection:bg-violet-200 selection:text-violet-950">
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+  <body class="min-h-screen flex flex-col antialiased selection:bg-violet-200 selection:text-violet-950">
+    <!-- 상단 보라색 헤더 배너 -->
+    <header class="bg-gradient-to-r from-[#3B2667] via-[#51368C] to-[#3B2667] text-white">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-7 sm:py-8">
+        <p class="text-xs sm:text-sm font-medium text-violet-200 tracking-wide">
+          중3 데이터 과학 프로젝트
+        </p>
+        <h1 class="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight">
+          ☀️ 내일의 아침 컨디션(걷기 선호도) 예측기
+        </h1>
+        <p class="mt-2 text-sm text-violet-100/90 max-w-2xl leading-relaxed">
+          우리 반 실제 설문 데이터 22명으로 AI의 K-최근접 이웃(KNN, K=3) 원리와 데이터 편향(Data Bias)을 직접 실험해 보세요.
+        </p>
+      </div>
+    </header>
+
+    <!-- 메인 대시보드 영역 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 왼쪽 열: 카드 1 & 카드 2 -->
+        <div class="lg:col-span-5 space-y-6">
+          <!-- [카드 1] 나의 등교 조건 선택하기 -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+            <div class="flex items-baseline justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-violet-700">미션 1 · 미션 2 체험</p>
+                <h2 class="mt-1 text-lg font-bold tracking-tight text-slate-900">
+                  나의 등교 조건 선택하기
+                </h2>
+              </div>
+              <span class="text-xs text-slate-500 whitespace-nowrap shrink-0">실시간 계산</span>
+            </div>
+
+            <div class="mt-5 space-y-4">
+              <!-- 집~학교 거리 -->
+              <div>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <label for="select-distance" class="text-sm font-semibold text-slate-800">
+                    집~학교 거리
+                  </label>
+                  <span id="label-dist-score" class="text-xs text-slate-500 tabular-nums">
+                    현재 수치 4 / 5점
+                  </span>
+                </div>
+                <select
+                  id="select-distance"
+                  class="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 transition-colors hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-600"
+                >
+                  <option value="가깝다">1점 · 가깝다</option>
+                  <option value="꽤 가깝다">2점 · 꽤 가깝다</option>
+                  <option value="적당하다.">3점 · 적당하다.</option>
+                  <option value="꽤 멀다" selected>4점 · 꽤 멀다</option>
+                  <option value="멀다">5점 · 멀다</option>
+                </select>
+              </div>
+
+              <!-- 아침 기상 시각 + -30분 / +30분 퀵 버튼 -->
+              <div>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <label for="select-wakeup" class="text-sm font-semibold text-slate-800">
+                    아침 기상 시각
+                  </label>
+                  <span id="label-wake-score" class="text-xs text-slate-500 tabular-nums">
+                    현재 수치 3 / 4점
+                  </span>
+                </div>
+                <select
+                  id="select-wakeup"
+                  class="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 transition-colors hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-600"
+                >
+                  <option value="6시 30분~7시">1점 · 6시 30분~7시</option>
+                  <option value="7시~7시 30분">2점 · 7시~7시 30분</option>
+                  <option value="7시 30분~8시" selected>3점 · 7시 30분~8시</option>
+                  <option value="8시~8시 30분">4점 · 8시~8시 30분</option>
+                </select>
+                <div class="mt-2 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    id="btn-wake-earlier"
+                    class="inline-flex items-center justify-center gap-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-800 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 whitespace-nowrap"
+                  >
+                    ‹ -30분 앞당기기
+                  </button>
+                  <button
+                    type="button"
+                    id="btn-wake-later"
+                    class="inline-flex items-center justify-center gap-1 min-h-[40px] px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 hover:bg-violet-50 hover:border-violet-300 hover:text-violet-800 active:scale-[0.98] transition-all disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 whitespace-nowrap"
+                  >
+                    +30분 늦추기 ›
+                  </button>
+                </div>
+              </div>
+
+              <!-- 주된 등교 수단 -->
+              <div>
+                <div class="flex items-baseline justify-between mb-1.5">
+                  <label for="select-transport" class="text-sm font-semibold text-slate-800">
+                    주된 등교 수단
+                  </label>
+                  <span class="text-xs text-slate-500">같으면 0 · 다르면 2</span>
+                </div>
+                <select
+                  id="select-transport"
+                  class="w-full h-11 rounded-xl border border-slate-300 bg-white px-3.5 text-sm font-medium text-slate-900 transition-colors hover:border-violet-400 focus:outline-none focus:ring-2 focus:ring-violet-500/30 focus:border-violet-600"
+                >
+                  <option value="대중교통" selected>대중교통</option>
+                  <option value="도보">도보</option>
+                  <option value="부모님 차">부모님 차</option>
+                  <option value="스쿨버스/셔틀버스">스쿨버스/셔틀버스</option>
+                  <option value="기타(장난 응답 포함)">기타(장난 응답 포함)</option>
+                </select>
+              </div>
+
+              <button
+                type="button"
+                id="btn-predict"
+                class="w-full min-h-[48px] px-5 py-3 rounded-xl bg-[#5B3CC4] hover:bg-[#4C30AD] active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:ring-offset-2 whitespace-nowrap"
+              >
+                🔍 비슷한 친구 찾고 점수 예측하기
+              </button>
+            </div>
+          </section>
+
+          <!-- [카드 2] 데이터 학습 조건 설정 - 데이터 빼보기 실험실 -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-xs font-semibold text-violet-700">미션 3 체험 · 데이터 학습 조건</p>
+                <h2 class="mt-1 text-lg font-bold tracking-tight text-slate-900">
+                  데이터 빼보기 실험실
+                </h2>
+              </div>
+              <button
+                type="button"
+                id="btn-reset-filters"
+                class="hidden min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-semibold text-violet-700 hover:bg-violet-50 transition-colors whitespace-nowrap shrink-0"
+              >
+                ↺ 전체 복원
+              </button>
+            </div>
+
+            <!-- 현재 학습 데이터 개수 -->
+            <div class="mt-4 pt-4 border-t border-slate-100">
+              <div class="flex items-baseline justify-between gap-2 text-xs font-semibold">
+                <span id="training-count-text" class="text-slate-700 tabular-nums">
+                  현재 학습 데이터: 22명 중 22명 사용 중
+                </span>
+                <span id="training-percent-text" class="text-slate-500 tabular-nums">100%</span>
+              </div>
+              <div class="mt-2 h-2 w-full rounded-full bg-slate-100 overflow-hidden">
+                <div
+                  id="training-bar"
+                  class="h-full rounded-full bg-[#5B3CC4] transition-all duration-200"
+                  style="width: 100%"
+                ></div>
+              </div>
+            </div>
+
+            <!-- 토글 1 & 토글 2 -->
+            <div class="mt-5 space-y-3">
+              <button
+                type="button"
+                id="toggle-exclude-walk"
+                role="switch"
+                aria-checked="false"
+                class="w-full text-left flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition-colors min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              >
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900">
+                    🚶 '도보' 등교 학생 데이터 모두 제외하기
+                  </div>
+                  <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    총 8명 제외 · 걷기 등교 학생이 학습에서 사라집니다
+                  </p>
+                </div>
+                <span id="track-walk" class="switch-track mt-0.5 bg-slate-300" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                id="toggle-exclude-prank"
+                role="switch"
+                aria-checked="false"
+                class="w-full text-left flex items-start justify-between gap-4 p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60 transition-colors min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500"
+              >
+                <div class="min-w-0">
+                  <div class="text-sm font-semibold text-slate-900">
+                    🪄 장난스러운 응답 제외하기
+                  </div>
+                  <p class="mt-1 text-xs text-slate-600 leading-relaxed">
+                    총 7명 제외 · 순간이동, 공중부양, 마법의 양탄자 등 이상치 제거
+                  </p>
+                </div>
+                <span id="track-prank" class="switch-track mt-0.5 bg-slate-300" aria-hidden="true">
+                  <span class="switch-thumb"></span>
+                </span>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- 오른쪽 열: 카드 3 & 카드 4 -->
+        <div class="lg:col-span-7 space-y-6">
+          <!-- [카드 3] AI 예측 결과 -->
+          <section
+            id="prediction-result-card"
+            class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6"
+          >
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-violet-700">K-최근접 이웃 (KNN, K=3)</p>
+                <h2 class="mt-1 text-lg font-bold tracking-tight text-slate-900">AI 예측 결과</h2>
+              </div>
+              <div id="diff-indicator" class="text-xs font-semibold text-slate-500 tabular-nums">
+                조건이나 필터를 바꾸면 직전 점수와 비교됩니다
+              </div>
+            </div>
+
+            <div class="mt-5 pb-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-end justify-between gap-5">
+              <div>
+                <div class="flex items-baseline gap-2">
+                  <span
+                    id="score-value"
+                    class="text-5xl sm:text-6xl font-extrabold tracking-tight text-slate-900 tabular-nums"
+                  >
+                    2.0
+                  </span>
+                  <span class="text-lg font-semibold text-slate-400 tabular-nums">/ 5.0점</span>
+                </div>
+                <div class="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
+                  <span id="status-label" class="font-bold text-rose-700"></span>
+                  <span id="change-sep" class="hidden text-slate-300" aria-hidden="true">·</span>
+                  <span id="change-reason" class="hidden text-xs text-slate-500"></span>
+                </div>
+                <p id="status-desc" class="mt-1 text-sm text-slate-600 leading-relaxed"></p>
+              </div>
+
+              <!-- 5점 척도 바 -->
+              <div class="sm:w-52 shrink-0">
+                <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5 tabular-nums">
+                  <span>1.0 비선호</span>
+                  <span>3.0 보통</span>
+                  <span>5.0 선호</span>
+                </div>
+                <div class="relative h-3 w-full rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    id="score-bar"
+                    class="h-full rounded-full bg-[#5B3CC4] transition-all duration-200"
+                    style="width: 40%"
+                  ></div>
+                </div>
+                <div class="mt-1.5 flex justify-between px-0.5 text-[11px] font-mono-num text-slate-400 tabular-nums">
+                  <span>1</span>
+                  <span>2</span>
+                  <span>3</span>
+                  <span>4</span>
+                  <span>5</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 동적 노란색/경고 안내 박스 -->
+            <div
+              id="bias-box"
+              role="status"
+              class="mt-5 rounded-xl border border-amber-200 bg-amber-50/90 text-amber-950 p-4 text-sm leading-relaxed transition-colors"
+            >
+              <p id="bias-title" class="font-bold"></p>
+              <p id="bias-body" class="mt-1 text-[13px] opacity-90"></p>
+            </div>
+          </section>
+
+          <!-- [카드 4] 나와 가장 비슷한 친구 TOP 3 -->
+          <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5 sm:p-6">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <div>
+                <p class="text-xs font-semibold text-violet-700">실제 설문 데이터 근거</p>
+                <h2 class="mt-1 text-lg font-bold tracking-tight text-slate-900">
+                  나와 가장 비슷한 친구 TOP 3
+                </h2>
+              </div>
+              <span id="calc-formula" class="text-xs font-mono-num text-slate-500 tabular-nums"></span>
+            </div>
+
+            <div id="top3-list" class="mt-4 divide-y divide-slate-100"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- [하단 접이식 탭] AI의 예측 원리 & 전체 설문 데이터 보기 -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <button
+          type="button"
+          id="btn-toggle-drawer"
+          aria-expanded="false"
+          class="w-full flex items-center justify-between gap-4 px-5 sm:px-6 py-4 text-left hover:bg-slate-50/80 transition-colors min-h-[56px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-violet-500"
+        >
+          <div>
+            <span class="text-base font-bold text-slate-900">
+              📊 AI의 예측 원리 &amp; 전체 설문 데이터 보기
+            </span>
+            <p class="mt-0.5 text-xs text-slate-500">
+              KNN 거리 계산 공식, 2차원 이웃 분포도, 우리 반 22명 원본 설문 표를 확인해 보세요
+            </p>
+          </div>
+          <span
+            id="drawer-chevron"
+            class="text-xs font-semibold text-violet-700 whitespace-nowrap shrink-0"
+          >
+            펼쳐보기 ▼
+          </span>
+        </button>
+
+        <div id="drawer-body" class="hidden border-t border-slate-200 px-5 sm:px-6 py-5">
+          <div role="tablist" class="inline-flex flex-wrap p-1 rounded-xl bg-slate-100 gap-1 mb-5">
+            <button
+              type="button"
+              id="tab-btn-knn"
+              role="tab"
+              aria-selected="true"
+              class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all whitespace-nowrap shrink-0"
+            >
+              AI는 어떻게 예측할까? (KNN 원리)
+            </button>
+            <button
+              type="button"
+              id="tab-btn-data"
+              role="tab"
+              aria-selected="false"
+              class="min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap shrink-0"
+            >
+              우리 반 22명 원본 데이터 표
+            </button>
+          </div>
+
+          <!-- 탭 1: KNN 원리 + 2차원 인터랙티브 그래프 -->
+          <div id="tab-panel-knn" class="space-y-5">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50/70 p-4">
+                <p class="text-xs font-bold text-violet-700">1단계</p>
+                <h3 class="mt-0.5 text-sm font-bold text-slate-900">설문 문자를 숫자로 바꾸기</h3>
+                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                  거리(가깝다=1, 꽤 가깝다=2, 적당하다.=3, 꽤 멀다=4, 멀다=5)와 기상 시각(6시 30분~7시=1 ~ 8시~8시 30분=4)을 숫자로 변환합니다. 등교 수단은 같으면 0, 다르면 2로 계산해요.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50/70 p-4">
+                <p class="text-xs font-bold text-violet-700">2단계</p>
+                <h3 class="mt-0.5 text-sm font-bold text-slate-900">가장 가까운 3명(K=3) 선발</h3>
+                <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
+                  학습 중인 모든 친구와 나의 숫자 차이(|거리차| + |기상차| + 수단차)를 합산해, 총 차이가 가장 작고 일치도(%)가 높은 3명을 뽑습니다.
+                </p>
+              </div>
+
+              <div class="rounded-xl border border-slate-200/70 bg-slate-50/70 p-4">
+                <p class="text-xs font-bold text-violet-700">3단계</p>
+                <h3 class="mt-0.5 text-sm font-bold text-slate-900">TOP 3 선호도의 평균 계산</h3>
+                <p id="live-formula-text" class="mt-1.5 text-xs text-slate-600 leading-relaxed tabular-nums"></p>
+              </div>
+            </div>
+
+            <!-- 2D KNN 이웃 분포도 SVG -->
+            <div class="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
+              <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+                <div>
+                  <h4 class="text-sm font-bold text-slate-900">
+                    우리 반 22명 분포도 (거리 × 기상 시각)
+                  </h4>
+                  <p class="text-xs text-slate-500 mt-0.5">
+                    점선은 AI가 선택한 TOP 3 친구를 연결합니다. (등교 수단 일치 여부도 함께 반영돼요)
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-slate-600">
+                  <span class="inline-flex items-center gap-1">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#5B3CC4]"></span>
+                    나 (입력 조건)
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                    일반 응답
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <span class="inline-block w-2.5 h-2.5 rotate-45 bg-rose-600"></span>
+                    장난 응답
+                  </span>
+                  <span class="inline-flex items-center gap-1">
+                    <span class="inline-block w-2.5 h-2.5 rounded-full border border-slate-400 bg-white"></span>
+                    제외됨
+                  </span>
+                </div>
+              </div>
+
+              <div id="scatter-container" class="w-full overflow-x-auto"></div>
+              <div
+                id="scatter-inspect"
+                class="mt-2 pt-2.5 border-t border-slate-200/70 min-h-[24px] text-xs text-slate-500 tabular-nums"
+              >
+                그래프의 번호 점을 클릭하거나 마우스를 올리면 해당 친구의 설문 정보를 확인할 수 있어요.
+              </div>
+            </div>
+          </div>
+
+          <!-- 탭 2: 우리 반 22명 원본 데이터 표 -->
+          <div id="tab-panel-data" class="hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3 text-xs text-slate-500">
+              <span>
+                제외된 데이터는 취소선으로 흐리게 표시되며, 현재 TOP 3에 뽑힌 친구는 보라색으로 강조됩니다.
+              </span>
+              <span id="table-summary" class="font-semibold text-slate-700 tabular-nums"></span>
+            </div>
+
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-left border-collapse text-sm tabular-nums">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-xs text-slate-600">
+                    <th class="py-3 px-3.5 font-semibold whitespace-nowrap">번호</th>
+                    <th class="py-3 px-3.5 font-semibold whitespace-nowrap">집~학교 거리</th>
+                    <th class="py-3 px-3.5 font-semibold whitespace-nowrap">아침 기상 시각</th>
+                    <th class="py-3 px-3.5 font-semibold whitespace-nowrap">주된 등교 수단</th>
+                    <th class="py-3 px-3.5 font-semibold text-right whitespace-nowrap">걷기 선호도</th>
+                    <th class="py-3 px-3.5 font-semibold text-right whitespace-nowrap">일치도</th>
+                    <th class="py-3 px-3.5 font-semibold whitespace-nowrap">학습 상태</th>
+                  </tr>
+                </thead>
+                <tbody id="raw-data-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 text-xs text-slate-500 flex flex-wrap items-center justify-between gap-2">
+      <span>중학교 3학년 데이터 과학 수업 체험 도구 · K-최근접 이웃(KNN, K=3)</span>
+      <span>표본 크기와 데이터 편향이 AI 예측에 미치는 영향을 함께 토론해 보세요.</span>
+    </footer>
+
+    <script>
+      (function () {
+        // 1. 내장 데이터: 우리 반 실제 설문 데이터 22명
+        const SURVEY_DATA = [
+          { id: 1, distance: '가깝다', wakeup: '7시~7시 30분', preference: 5, transport: '순간이동', isPrank: true },
+          { id: 2, distance: '적당하다.', wakeup: '7시 30분~8시', preference: 1, transport: '도보', isPrank: false },
+          { id: 3, distance: '꽤 멀다', wakeup: '6시 30분~7시', preference: 5, transport: '도보', isPrank: false },
+          { id: 4, distance: '적당하다.', wakeup: '7시~7시 30분', preference: 1, transport: '대중교통', isPrank: false },
+          { id: 5, distance: '가깝다', wakeup: '8시~8시 30분', preference: 2, transport: '순간이동', isPrank: true },
+          { id: 6, distance: '가깝다', wakeup: '6시 30분~7시', preference: 2, transport: '도보', isPrank: false },
+          { id: 7, distance: '꽤 가깝다', wakeup: '7시 30분~8시', preference: 3, transport: '도보', isPrank: false },
+          { id: 8, distance: '꽤 가깝다', wakeup: '7시~7시 30분', preference: 1, transport: '도보', isPrank: false },
+          { id: 9, distance: '꽤 멀다', wakeup: '7시~7시 30분', preference: 2, transport: '부모님 차', isPrank: false },
+          { id: 10, distance: '가깝다', wakeup: '6시 30분~7시', preference: 5, transport: '도보', isPrank: false },
+          { id: 11, distance: '꽤 멀다', wakeup: '6시 30분~7시', preference: 5, transport: '부모님 차', isPrank: false },
+          { id: 12, distance: '꽤 멀다', wakeup: '7시~7시 30분', preference: 2, transport: '셔틀버스', isPrank: false },
+          { id: 13, distance: '꽤 가깝다', wakeup: '7시~7시 30분', preference: 3, transport: '도보', isPrank: false },
+          { id: 14, distance: '꽤 가깝다', wakeup: '7시 30분~8시', preference: 4, transport: '부모님 차', isPrank: false },
+          { id: 15, distance: '멀다', wakeup: '6시 30분~7시', preference: 4, transport: '스쿨버스', isPrank: false },
+          { id: 16, distance: '꽤 멀다', wakeup: '7시 30분~8시', preference: 1, transport: '공중부양', isPrank: true },
+          { id: 17, distance: '꽤 멀다', wakeup: '7시~7시 30분', preference: 1, transport: '순간이동', isPrank: true },
+          { id: 18, distance: '멀다', wakeup: '6시 30분~7시', preference: 4, transport: '마법의 양탄자', isPrank: true },
+          { id: 19, distance: '꽤 멀다', wakeup: '7시~7시 30분', preference: 3, transport: '진짜로 기타타고 다님', isPrank: true },
+          { id: 20, distance: '꽤 멀다', wakeup: '7시~7시 30분', preference: 4, transport: '대중교통', isPrank: false },
+          { id: 21, distance: '꽤 멀다', wakeup: '6시 30분~7시', preference: 3, transport: '육신 공유 및 사용', isPrank: true },
+          { id: 22, distance: '가깝다', wakeup: '7시 30분~8시', preference: 3, transport: '도보', isPrank: false },
+        ];
+
+        const DISTANCE_OPTIONS = ['가깝다', '꽤 가깝다', '적당하다.', '꽤 멀다', '멀다'];
+        const DISTANCE_SCORE = {
+          '가깝다': 1,
+          '꽤 가깝다': 2,
+          '적당하다.': 3,
+          '꽤 멀다': 4,
+          '멀다': 5,
+        };
+
+        const WAKEUP_OPTIONS = ['6시 30분~7시', '7시~7시 30분', '7시 30분~8시', '8시~8시 30분'];
+        const WAKEUP_SCORE = {
+          '6시 30분~7시': 1,
+          '7시~7시 30분': 2,
+          '7시 30분~8시': 3,
+          '8시~8시 30분': 4,
+        };
+
+        const MAX_TOTAL_DIFF = 9; // 최대 거리차(4) + 최대 기상차(3) + 수단차(2)
+
+        const state = {
+          distance: '꽤 멀다',
+          wakeup: '7시 30분~8시',
+          transport: '대중교통',
+          excludeWalk: false,
+          excludePrank: false,
+          prevScore: null,
+          currentScore: null,
+          lastChangeLabel: null,
+          drawerOpen: false,
+          activeTab: 'knn',
+          selectedScatterId: null,
+        };
+
+        // DOM references
+        const selDist = document.getElementById('select-distance');
+        const selWake = document.getElementById('select-wakeup');
+        const selTrans = document.getElementById('select-transport');
+        const labelDistScore = document.getElementById('label-dist-score');
+        const labelWakeScore = document.getElementById('label-wake-score');
+        const btnEarlier = document.getElementById('btn-wake-earlier');
+        const btnLater = document.getElementById('btn-wake-later');
+        const btnPredict = document.getElementById('btn-predict');
+        const btnResetFilters = document.getElementById('btn-reset-filters');
+        const toggleWalk = document.getElementById('toggle-exclude-walk');
+        const togglePrank = document.getElementById('toggle-exclude-prank');
+        const trackWalk = document.getElementById('track-walk');
+        const trackPrank = document.getElementById('track-prank');
+
+        const trainingCountText = document.getElementById('training-count-text');
+        const trainingPercentText = document.getElementById('training-percent-text');
+        const trainingBar = document.getElementById('training-bar');
+
+        const scoreValue = document.getElementById('score-value');
+        const scoreBar = document.getElementById('score-bar');
+        const statusLabel = document.getElementById('status-label');
+        const statusDesc = document.getElementById('status-desc');
+        const changeSep = document.getElementById('change-sep');
+        const changeReason = document.getElementById('change-reason');
+        const diffIndicator = document.getElementById('diff-indicator');
+
+        const biasBox = document.getElementById('bias-box');
+        const biasTitle = document.getElementById('bias-title');
+        const biasBody = document.getElementById('bias-body');
+
+        const calcFormula = document.getElementById('calc-formula');
+        const top3List = document.getElementById('top3-list');
+        const liveFormulaText = document.getElementById('live-formula-text');
+        const scatterContainer = document.getElementById('scatter-container');
+        const scatterInspect = document.getElementById('scatter-inspect');
+        const tableSummary = document.getElementById('table-summary');
+        const rawDataTbody = document.getElementById('raw-data-tbody');
+
+        const btnDrawer = document.getElementById('btn-toggle-drawer');
+        const drawerBody = document.getElementById('drawer-body');
+        const drawerChevron = document.getElementById('drawer-chevron');
+        const tabBtnKnn = document.getElementById('tab-btn-knn');
+        const tabBtnData = document.getElementById('tab-btn-data');
+        const tabPanelKnn = document.getElementById('tab-panel-knn');
+        const tabPanelData = document.getElementById('tab-panel-data');
+
+        function isSameTransport(selected, student) {
+          if (selected === '스쿨버스/셔틀버스') {
+            return student.transport === '스쿨버스' || student.transport === '셔틀버스';
+          }
+          if (selected === '기타(장난 응답 포함)') {
+            return student.isPrank;
+          }
+          return student.transport === selected;
+        }
+
+        function isExcluded(student) {
+          if (state.excludeWalk && student.transport === '도보') return true;
+          if (state.excludePrank && student.isPrank) return true;
+          return false;
+        }
+
+        function getScoreFeedback(score) {
+          if (score >= 4.2) {
+            return {
+              label: '상쾌한 아침 걷기 선호파',
+              desc: '아침에 걸어서 등교하는 걸 꽤 좋아하고 즐기는 컨디션으로 예측됐어요.',
+              colorClass: 'text-emerald-700',
+            };
+          }
+          if (score >= 3.2) {
+            return {
+              label: '걷기 긍정형 컨디션',
+              desc: '날씨나 컨디션이 괜찮다면 기분 좋게 걸어갈 수 있는 편으로 예측됐어요.',
+              colorClass: 'text-emerald-700',
+            };
+          }
+          if (score >= 2.2) {
+            return {
+              label: '상황 따라 다른 보통형',
+              desc: '걷기와 탈것 사이에서 그날의 피로도나 시간에 따라 결정할 가능성이 커요.',
+              colorClass: 'text-amber-700',
+            };
+          }
+          return {
+            label: '걷기 부담 · 탈것 선호형',
+            desc: '아침에는 걷기보다 버스나 차 등 빠르고 편한 이동 수단을 훨씬 선호할 것 같아요.',
+            colorClass: 'text-rose-700',
+          };
+        }
+
+        function computeKnn() {
+          const excludedIds = new Set();
+          const activeStudents = [];
+          for (const s of SURVEY_DATA) {
+            if (isExcluded(s)) {
+              excludedIds.add(s.id);
+            } else {
+              activeStudents.push(s);
+            }
+          }
+
+          const uDist = DISTANCE_SCORE[state.distance];
+          const uWake = WAKEUP_SCORE[state.wakeup];
+
+          const allMatches = activeStudents.map((student) => {
+            const distDiff = Math.abs(uDist - DISTANCE_SCORE[student.distance]);
+            const wakeupDiff = Math.abs(uWake - WAKEUP_SCORE[student.wakeup]);
+            const transportDiff = isSameTransport(state.transport, student) ? 0 : 2;
+            const totalDiff = distDiff + wakeupDiff + transportDiff;
+            const similarity = Math.round(Math.max(0, (1 - totalDiff / MAX_TOTAL_DIFF) * 100));
+            return { student, distDiff, wakeupDiff, transportDiff, totalDiff, similarity };
+          });
+
+          allMatches.sort((a, b) => {
+            if (a.totalDiff !== b.totalDiff) return a.totalDiff - b.totalDiff;
+            return a.student.id - b.student.id;
+          });
+
+          const top3 = allMatches.slice(0, 3);
+          const avg =
+            top3.length > 0
+              ? top3.reduce((sum, item) => sum + item.student.preference, 0) / top3.length
+              : 0;
+          const score = Number(avg.toFixed(1));
+
+          return { score, top3, activeStudents, excludedIds, allMatches };
+        }
+
+        function renderScatter(prediction) {
+          const width = 620;
+          const height = 310;
+          const padLeft = 104;
+          const padRight = 36;
+          const padTop = 28;
+          const padBottom = 46;
+          const plotW = width - padLeft - padRight;
+          const plotH = height - padTop - padBottom;
+
+          const xScale = (d) => padLeft + ((d - 1) / 4) * plotW;
+          const yScale = (w) => padTop + ((4 - w) / 3) * plotH;
+
+          const top3Ids = new Set(prediction.top3.map((m) => m.student.id));
+          const groups = new Map();
+          for (const s of SURVEY_DATA) {
+            const key = DISTANCE_SCORE[s.distance] + '-' + WAKEUP_SCORE[s.wakeup];
+            if (!groups.has(key)) groups.set(key, []);
+            groups.get(key).push(s.id);
+          }
+
+          const positioned = SURVEY_DATA.map((student) => {
+            const d = DISTANCE_SCORE[student.distance];
+            const w = WAKEUP_SCORE[student.wakeup];
+            const peers = groups.get(d + '-' + w);
+            const idx = peers.indexOf(student.id);
+            const count = peers.length;
+            let ox = 0;
+            let oy = 0;
+            if (count > 1) {
+              const angle = (idx / count) * Math.PI * 2 - Math.PI / 2;
+              const radius = count <= 3 ? 13 : 17;
+              ox = Math.cos(angle) * radius;
+              oy = Math.sin(angle) * radius;
+            }
+            return {
+              student,
+              cx: xScale(d) + ox,
+              cy: yScale(w) + oy,
+              excluded: prediction.excludedIds.has(student.id),
+              isTop: top3Ids.has(student.id),
+            };
+          });
+
+          const userX = xScale(DISTANCE_SCORE[state.distance]);
+          const userY = yScale(WAKEUP_SCORE[state.wakeup]);
+
+          let gridSvg = '';
+          for (let d = 1; d <= 5; d++) {
+            const x = xScale(d);
+            gridSvg +=
+              '<line x1="' + x + '" y1="' + padTop + '" x2="' + x + '" y2="' + (height - padBottom) + '" stroke="#E2E8F0" stroke-dasharray="3 3" />' +
+              '<text x="' + x + '" y="' + (height - padBottom + 20) + '" text-anchor="middle" fill="#475569" font-size="11" font-weight="500">' + DISTANCE_OPTIONS[d - 1] + '</text>' +
+              '<text x="' + x + '" y="' + (height - padBottom + 34) + '" text-anchor="middle" fill="#94A3B8" font-size="10">(' + d + ')</text>';
+          }
+          for (let w = 1; w <= 4; w++) {
+            const y = yScale(w);
+            gridSvg +=
+              '<line x1="' + padLeft + '" y1="' + y + '" x2="' + (width - padRight) + '" y2="' + y + '" stroke="#E2E8F0" stroke-dasharray="3 3" />' +
+              '<text x="' + (padLeft - 12) + '" y="' + (y + 4) + '" text-anchor="end" fill="#475569" font-size="11" font-weight="500">' + WAKEUP_OPTIONS[w - 1] + '</text>';
+          }
+
+          let linesSvg = '';
+          for (const p of positioned) {
+            if (p.isTop) {
+              const color = p.student.isPrank ? '#DC2626' : '#5B3CC4';
+              linesSvg +=
+                '<line x1="' + userX + '" y1="' + userY + '" x2="' + p.cx.toFixed(1) + '" y2="' + p.cy.toFixed(1) + '" stroke="' + color + '" stroke-width="2" stroke-dasharray="5 4" opacity="0.75" />';
+            }
+          }
+
+          let pointsSvg = '';
+          for (const p of positioned) {
+            const r = p.isTop ? 8 : 6;
+            const ringColor = p.student.isPrank ? '#DC2626' : '#5B3CC4';
+            const fill = p.excluded ? '#FFFFFF' : p.student.isPrank ? '#DC2626' : '#059669';
+            const stroke = p.excluded ? '#CBD5E1' : p.student.isPrank ? '#991B1B' : '#065F46';
+            const textFill = p.excluded ? '#94A3B8' : '#FFFFFF';
+            const opacity = p.excluded ? '0.55' : '0.95';
+
+            pointsSvg += '<g transform="translate(' + p.cx.toFixed(1) + ',' + p.cy.toFixed(1) + ')" class="cursor-pointer scatter-node" data-id="' + p.student.id + '">';
+            if (p.isTop) {
+              pointsSvg += '<circle r="' + (r + 4) + '" fill="none" stroke="' + ringColor + '" stroke-width="2" opacity="0.85" />';
+            }
+            if (p.student.isPrank) {
+              const s = (r - 1) * 2;
+              pointsSvg += '<rect x="' + (-r + 1) + '" y="' + (-r + 1) + '" width="' + s + '" height="' + s + '" transform="rotate(45)" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5" opacity="' + opacity + '" />';
+            } else {
+              pointsSvg += '<circle r="' + r + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.5" opacity="' + opacity + '" />';
+            }
+            pointsSvg += '<text y="3.5" text-anchor="middle" fill="' + textFill + '" font-size="9" font-weight="700" style="pointer-events:none">' + p.student.id + '</text>';
+            pointsSvg += '</g>';
+          }
+
+          const userSvg =
+            '<g transform="translate(' + userX + ',' + userY + ')">' +
+            '<circle r="11" fill="#5B3CC4" stroke="#FFFFFF" stroke-width="2.5" />' +
+            '<text y="3.5" text-anchor="middle" fill="#FFFFFF" font-size="10" font-weight="800">나</text>' +
+            '</g>';
+
+          scatterContainer.innerHTML =
+            '<svg viewBox="0 0 ' + width + ' ' + height + '" class="w-full min-w-[460px] h-auto select-none" role="img" aria-label="우리 반 22명의 거리와 기상 시각 분포도 및 KNN TOP 3 연결선">' +
+            gridSvg +
+            linesSvg +
+            pointsSvg +
+            userSvg +
+            '</svg>';
+
+          scatterContainer.querySelectorAll('.scatter-node').forEach((node) => {
+            const id = Number(node.getAttribute('data-id'));
+            const showInfo = () => {
+              const st = SURVEY_DATA.find((item) => item.id === id);
+              if (!st) return;
+              const exc = prediction.excludedIds.has(st.id);
+              scatterInspect.innerHTML =
+                '<span class="text-slate-700">' +
+                '<strong class="font-bold text-slate-900">설문 ' + st.id + '번 친구</strong> · ' +
+                st.distance + ' / ' + st.wakeup + ' / ' + st.transport +
+                ' · 걷기 선호도 <strong class="font-bold text-violet-800">' + st.preference + '점</strong>' +
+                (st.isPrank ? ' <span class="font-bold text-rose-700">[⚠️ 장난 응답]</span>' : '') +
+                (exc ? ' <span class="font-semibold text-slate-500">(현재 학습 제외됨)</span>' : '') +
+                '</span>';
+            };
+            node.addEventListener('mouseenter', showInfo);
+            node.addEventListener('click', showInfo);
+          });
+        }
+
+        function render(recordDiff, changeLabel) {
+          const wakeIdx = WAKEUP_OPTIONS.indexOf(state.wakeup);
+          selDist.value = state.distance;
+          selWake.value = state.wakeup;
+          selTrans.value = state.transport;
+
+          labelDistScore.textContent = '현재 수치 ' + DISTANCE_SCORE[state.distance] + ' / 5점';
+          labelWakeScore.textContent = '현재 수치 ' + WAKEUP_SCORE[state.wakeup] + ' / 4점';
+          btnEarlier.disabled = wakeIdx <= 0;
+          btnLater.disabled = wakeIdx >= WAKEUP_OPTIONS.length - 1;
+
+          // 토글 스타일 업데이트
+          toggleWalk.setAttribute('aria-checked', String(state.excludeWalk));
+          toggleWalk.className =
+            'w-full text-left flex items-start justify-between gap-4 p-4 rounded-xl border transition-colors min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ' +
+            (state.excludeWalk
+              ? 'border-rose-300 bg-rose-50/70'
+              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60');
+          trackWalk.className =
+            'switch-track mt-0.5 ' + (state.excludeWalk ? 'bg-rose-600 switch-on' : 'bg-slate-300');
+
+          togglePrank.setAttribute('aria-checked', String(state.excludePrank));
+          togglePrank.className =
+            'w-full text-left flex items-start justify-between gap-4 p-4 rounded-xl border transition-colors min-h-[68px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-500 ' +
+            (state.excludePrank
+              ? 'border-emerald-300 bg-emerald-50/60'
+              : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50/60');
+          trackPrank.className =
+            'switch-track mt-0.5 ' + (state.excludePrank ? 'bg-emerald-600 switch-on' : 'bg-slate-300');
+
+          btnResetFilters.classList.toggle('hidden', !state.excludeWalk && !state.excludePrank);
+
+          // KNN 계산
+          const prediction = computeKnn();
+
+          if (recordDiff && state.currentScore !== null) {
+            state.prevScore = state.currentScore;
+            state.lastChangeLabel = changeLabel || null;
+          }
+          state.currentScore = prediction.score;
+
+          // 학습 데이터 개수 바
+          const activeCount = prediction.activeStudents.length;
+          const totalCount = SURVEY_DATA.length;
+          const pct = Math.round((activeCount / totalCount) * 100);
+          trainingCountText.innerHTML =
+            '현재 학습 데이터: ' +
+            totalCount +
+            '명 중 <strong class="text-violet-800 font-bold">' +
+            activeCount +
+            '명</strong> 사용 중';
+          trainingPercentText.textContent = pct + '%';
+          trainingBar.style.width = pct + '%';
+          trainingBar.className =
+            'h-full rounded-full transition-all duration-200 ' +
+            (state.excludeWalk ? 'bg-rose-500' : 'bg-[#5B3CC4]');
+
+          // 예측 점수 및 상태 메시지
+          scoreValue.textContent = prediction.score.toFixed(1);
+          scoreBar.style.width = Math.min(100, Math.max(0, (prediction.score / 5) * 100)) + '%';
+
+          const fb = getScoreFeedback(prediction.score);
+          statusLabel.textContent = fb.label;
+          statusLabel.className = 'font-bold ' + fb.colorClass;
+          statusDesc.textContent = fb.desc;
+
+          if (state.lastChangeLabel) {
+            changeSep.classList.remove('hidden');
+            changeReason.classList.remove('hidden');
+            changeReason.textContent = '최근 변경: ' + state.lastChangeLabel;
+          } else {
+            changeSep.classList.add('hidden');
+            changeReason.classList.add('hidden');
+          }
+
+          // 이전 결과와 비교 (Diff)
+          if (state.prevScore === null) {
+            diffIndicator.className = 'text-xs font-semibold text-slate-500 tabular-nums';
+            diffIndicator.textContent = '조건이나 필터를 바꾸면 직전 점수와 비교됩니다';
+          } else {
+            const delta = Number((prediction.score - state.prevScore).toFixed(1));
+            if (delta > 0) {
+              diffIndicator.className = 'text-xs font-bold text-emerald-700 tabular-nums';
+              diffIndicator.textContent =
+                '이전(' + state.prevScore.toFixed(1) + '점)보다 +' + delta.toFixed(1) + '점 상승 ▲';
+            } else if (delta < 0) {
+              diffIndicator.className = 'text-xs font-bold text-rose-700 tabular-nums';
+              diffIndicator.textContent =
+                '이전(' + state.prevScore.toFixed(1) + '점)보다 ' + delta.toFixed(1) + '점 하락 ▼';
+            } else {
+              diffIndicator.className = 'text-xs font-semibold text-slate-600 tabular-nums';
+              diffIndicator.textContent =
+                '이전(' + state.prevScore.toFixed(1) + '점)과 동일 (0.0점 변화)';
+            }
+          }
+
+          // 동적 데이터 편향 경고 박스
+          const top3PrankCount = prediction.top3.filter((m) => m.student.isPrank).length;
+          if (state.excludeWalk && state.excludePrank) {
+            biasBox.className =
+              'mt-5 rounded-xl border border-rose-200 bg-rose-50/90 text-rose-950 p-4 text-sm leading-relaxed transition-colors';
+            biasTitle.textContent = '⚠️ 데이터 편향 발생! (도보 8명 제외 + 표본 급감)';
+            biasBody.textContent =
+              '도보 학생(8명) 데이터가 모두 삭제되어, 걷기를 좋아하는 학생의 특성이 AI 판단에서 사라졌습니다. 여기에 장난 응답(7명)까지 빠져 학습 데이터가 단 ' +
+              activeCount +
+              '명뿐이므로 특정 이동 수단에 편향된 예측이 나옵니다.';
+          } else if (state.excludeWalk) {
+            biasBox.className =
+              'mt-5 rounded-xl border border-rose-200 bg-rose-50/90 text-rose-950 p-4 text-sm leading-relaxed transition-colors';
+            biasTitle.textContent = '⚠️ 데이터 편향 발생! 도보 학생(8명) 데이터 삭제됨';
+            biasBody.textContent =
+              '도보 학생(8명) 데이터가 모두 삭제되어, 걷기를 좋아하는 학생의 특성이 AI 판단에서 사라졌습니다. 남은 ' +
+              activeCount +
+              '명 중 절반(7명, 50%)이 장난 응답이어서 예측 왜곡이 더욱 심해질 수 있습니다.';
+          } else if (state.excludePrank) {
+            biasBox.className =
+              'mt-5 rounded-xl border border-emerald-200 bg-emerald-50/80 text-emerald-950 p-4 text-sm leading-relaxed transition-colors';
+            biasTitle.textContent = '✅ 이상치 정제 완료 (장난 응답 7명 제외)';
+            biasBody.textContent =
+              '순간이동·공중부양 같은 장난스러운 이상치(Outlier) 7명을 제거해 실제 등교 응답 ' +
+              activeCount +
+              '명만으로 학습했습니다. 다만 전체 표본이 ' +
+              activeCount +
+              '명으로 여전히 적어, 새로운 학생에게 일반화할 때는 표본 크기 한계를 함께 고려해야 합니다.';
+          } else {
+            biasBox.className =
+              'mt-5 rounded-xl border border-amber-200 bg-amber-50/90 text-amber-950 p-4 text-sm leading-relaxed transition-colors';
+            biasTitle.textContent = '⚠️ 데이터 편향 및 이상치 주의 (전체 22명 원본 학습 중)';
+            biasBody.textContent =
+              top3PrankCount > 0
+                ? '현재 학습 표본은 22명으로 적고, 전체의 약 32%(7명)가 장난 응답입니다. 지금 예측의 TOP 3에도 장난 응답 친구가 ' +
+                  top3PrankCount +
+                  '명 포함되어 결과가 왜곡되고 있어요! 왼쪽 실험실에서 장난 응답을 제외해 변화를 비교해 보세요.'
+                : "현재 학습 표본은 22명으로 적은 편이며, 전체의 약 32%(7명)가 '순간이동·공중부양' 같은 장난 응답을 포함하고 있어 조건에 따라 AI 예측이 크게 왜곡될 수 있습니다.";
+          }
+
+          // TOP 3 계산식 & 카드 렌더링
+          const prefs = prediction.top3.map((m) => m.student.preference);
+          const formulaStr =
+            '(' + prefs.join(' + ') + ') ÷ ' + prediction.top3.length + ' = ' + prediction.score.toFixed(1) + '점';
+          calcFormula.textContent = formulaStr;
+
+          liveFormulaText.innerHTML =
+            '지금 뽑힌 <strong class="font-semibold text-slate-800">' +
+            prediction.top3.map((m) => '설문 ' + m.student.id + '번').join(', ') +
+            '</strong> 친구의 걷기 선호도 평균은 <span class="font-mono-num font-bold text-violet-800">' +
+            formulaStr +
+            '</span>입니다.';
+
+          top3List.innerHTML = prediction.top3
+            .map((match, idx) => {
+              const s = match.student;
+              const prankClass = s.isPrank
+                ? '-mx-3 px-3 rounded-xl bg-rose-50/60 my-1 first:mt-0 border border-rose-200/80'
+                : '';
+              const prankTag = s.isPrank
+                ? '<span class="text-xs font-bold text-rose-700">[⚠️ 장난 응답 데이터]</span>'
+                : '';
+              const transColor = s.isPrank ? 'text-rose-700' : 'text-slate-800';
+
+              return (
+                '<article class="py-4 first:pt-2 last:pb-1 transition-colors ' + prankClass + '">' +
+                '<div class="flex items-start justify-between gap-4">' +
+                '<div class="min-w-0">' +
+                '<div class="flex flex-wrap items-center gap-x-2 gap-y-1">' +
+                '<span class="text-xs font-bold text-violet-700 tabular-nums">' + (idx + 1) + '순위</span>' +
+                '<span aria-hidden="true" class="text-slate-300">·</span>' +
+                '<h3 class="text-[15px] font-bold text-slate-900 tabular-nums">설문 ' + s.id + '번 친구</h3>' +
+                '<span class="text-xs font-semibold text-slate-500 tabular-nums">(일치도 ' + match.similarity + '%)</span>' +
+                prankTag +
+                '</div>' +
+                '<p class="mt-1.5 text-sm text-slate-600 leading-relaxed">' +
+                '<span>거리 <strong class="font-semibold text-slate-800">' + s.distance + '</strong></span>' +
+                '<span aria-hidden="true" class="mx-2 text-slate-300">·</span>' +
+                '<span>기상 <strong class="font-semibold text-slate-800">' + s.wakeup + '</strong></span>' +
+                '<span aria-hidden="true" class="mx-2 text-slate-300">·</span>' +
+                '<span>수단 <strong class="font-semibold ' + transColor + '">' + s.transport + '</strong></span>' +
+                '</p>' +
+                '<p class="mt-1 text-xs font-mono-num text-slate-500 tabular-nums">' +
+                '거리차 ' + match.distDiff + ' + 기상차 ' + match.wakeupDiff + ' + 수단차 ' + match.transportDiff + ' = 총 차이 ' + match.totalDiff +
+                '</p>' +
+                '</div>' +
+                '<div class="text-right shrink-0 pl-2">' +
+                '<div class="text-[11px] font-medium text-slate-500">걷기 선호도</div>' +
+                '<div class="mt-0.5 text-xl font-extrabold text-slate-900 tabular-nums">' +
+                s.preference + '<span class="text-xs font-semibold text-slate-400"> / 5점</span>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '</article>'
+              );
+            })
+            .join('');
+
+          // 2D 분포도 & 원본 데이터 표 렌더링
+          renderScatter(prediction);
+
+          const top3Ids = new Set(prediction.top3.map((m) => m.student.id));
+          const matchById = new Map(prediction.allMatches.map((m) => [m.student.id, m]));
+
+          tableSummary.textContent =
+            '전체 22명 · 학습 포함 ' + activeCount + '명 · 제외 ' + prediction.excludedIds.size + '명';
+
+          rawDataTbody.innerHTML = SURVEY_DATA.map((s) => {
+            const excluded = prediction.excludedIds.has(s.id);
+            const isTop = top3Ids.has(s.id);
+            const m = matchById.get(s.id);
+
+            const rowClass = excluded
+              ? 'bg-slate-50/70 text-slate-400 line-through opacity-50'
+              : isTop
+              ? 'bg-violet-50/70 text-slate-900 font-medium'
+              : 'hover:bg-slate-50/70 text-slate-700';
+
+            const statusHtml = excluded
+              ? '<span class="text-slate-400">제외됨</span>'
+              : isTop
+              ? '<span class="font-bold text-violet-700">TOP 3 선정' + (s.isPrank ? ' · ⚠️ 장난 응답' : '') + '</span>'
+              : s.isPrank
+              ? '<span class="font-semibold text-rose-700">⚠️ 장난 응답</span>'
+              : '<span class="text-slate-500">학습 포함</span>';
+
+            return (
+              '<tr class="' + rowClass + '">' +
+              '<td class="py-2.5 px-3.5 font-semibold whitespace-nowrap">' + s.id + '번</td>' +
+              '<td class="py-2.5 px-3.5 whitespace-nowrap">' + s.distance + '</td>' +
+              '<td class="py-2.5 px-3.5 whitespace-nowrap">' + s.wakeup + '</td>' +
+              '<td class="py-2.5 px-3.5 whitespace-nowrap ' + (s.isPrank && !excluded ? 'text-rose-700 font-semibold' : '') + '">' + s.transport + '</td>' +
+              '<td class="py-2.5 px-3.5 text-right font-bold whitespace-nowrap">' + s.preference + '점</td>' +
+              '<td class="py-2.5 px-3.5 text-right font-mono-num text-xs whitespace-nowrap">' + (excluded || !m ? '—' : m.similarity + '%') + '</td>' +
+              '<td class="py-2.5 px-3.5 text-xs whitespace-nowrap">' + statusHtml + '</td>' +
+              '</tr>'
+            );
+          }).join('');
+        }
+
+        // 이벤트 핸들러 연결
+        selDist.addEventListener('change', () => {
+          state.distance = selDist.value;
+          render(true, '거리 변경 (' + state.distance + ')');
+        });
+
+        selWake.addEventListener('change', () => {
+          state.wakeup = selWake.value;
+          render(true, '기상 시각 변경 (' + state.wakeup + ')');
+        });
+
+        selTrans.addEventListener('change', () => {
+          state.transport = selTrans.value;
+          render(true, '등교 수단 변경 (' + state.transport + ')');
+        });
+
+        btnEarlier.addEventListener('click', () => {
+          const idx = WAKEUP_OPTIONS.indexOf(state.wakeup);
+          if (idx > 0) {
+            state.wakeup = WAKEUP_OPTIONS[idx - 1];
+            render(true, '기상 시각 -30분 앞당김 (' + state.wakeup + ')');
+          }
+        });
+
+        btnLater.addEventListener('click', () => {
+          const idx = WAKEUP_OPTIONS.indexOf(state.wakeup);
+          if (idx < WAKEUP_OPTIONS.length - 1) {
+            state.wakeup = WAKEUP_OPTIONS[idx + 1];
+            render(true, '기상 시각 +30분 늦춤 (' + state.wakeup + ')');
+          }
+        });
+
+        btnPredict.addEventListener('click', () => {
+          render(false);
+          if (window.innerWidth < 1024) {
+            document
+              .getElementById('prediction-result-card')
+              .scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+
+        toggleWalk.addEventListener('click', () => {
+          state.excludeWalk = !state.excludeWalk;
+          render(
+            true,
+            state.excludeWalk ? "'도보' 학생 8명 제외" : "'도보' 학생 8명 복원"
+          );
+        });
+
+        togglePrank.addEventListener('click', () => {
+          state.excludePrank = !state.excludePrank;
+          render(
+            true,
+            state.excludePrank ? '장난 응답 7명 제외' : '장난 응답 7명 복원'
+          );
+        });
+
+        btnResetFilters.addEventListener('click', () => {
+          state.excludeWalk = false;
+          state.excludePrank = false;
+          render(true, '학습 데이터 22명 전체 복원');
+        });
+
+        btnDrawer.addEventListener('click', () => {
+          state.drawerOpen = !state.drawerOpen;
+          drawerBody.classList.toggle('hidden', !state.drawerOpen);
+          btnDrawer.setAttribute('aria-expanded', String(state.drawerOpen));
+          drawerChevron.textContent = state.drawerOpen ? '접기 ▲' : '펼쳐보기 ▼';
+        });
+
+        function setTab(tab) {
+          state.activeTab = tab;
+          const isKnn = tab === 'knn';
+          tabPanelKnn.classList.toggle('hidden', !isKnn);
+          tabPanelData.classList.toggle('hidden', isKnn);
+          tabBtnKnn.setAttribute('aria-selected', String(isKnn));
+          tabBtnData.setAttribute('aria-selected', String(!isKnn));
+
+          const activeCls =
+            'min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-white text-slate-900 shadow-sm transition-all whitespace-nowrap shrink-0';
+          const inactiveCls =
+            'min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all whitespace-nowrap shrink-0';
+
+          tabBtnKnn.className = isKnn ? activeCls : inactiveCls;
+          tabBtnData.className = !isKnn ? activeCls : inactiveCls;
+        }
+
+        tabBtnKnn.addEventListener('click', () => setTab('knn'));
+        tabBtnData.addEventListener('click', () => setTab('data'));
+
+        // 초기 렌더링
+        render(false);
+      })();
+    </script>
   </body>
 </html>
